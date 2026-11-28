@@ -3,10 +3,13 @@ import path from "node:path";
 import react from "@vitejs/plugin-react";
 import type { Plugin, PluginOption } from "vite";
 import { scanRoutes, scanApi, scanSpecials, type SpecialRecord } from "@kiln-js/core/scan";
+import { enabledAddons, type KilnConfig } from "@kiln-js/core";
 
 import { createScanCache, type ScanCache } from "./cache";
+import { loadKilnConfig } from "./config";
 export { buildCacheStats } from "./cache";
 export type { CacheStats } from "./cache";
+export { findKilnConfig, loadKilnConfig } from "./config";
 
 const VIRTUAL = "virtual:kiln-routes";
 const VIRTUAL_ISLANDS = "virtual:kiln-islands";
@@ -34,10 +37,13 @@ export interface KilnPluginSpec {
 }
 
 export interface KilnOptions {
+  root?: string;
   pagesDir?: string;
   apiDir?: string;
   appDir?: string;
   plugins?: KilnPluginSpec[];
+  /** Skip reading kiln.config.ts. Tests use this. */
+  skipConfig?: boolean;
 }
 
 // Rewrites <kiln:title> in JSX only. Strings, template literals, and comments are untouched.
@@ -363,11 +369,17 @@ function routesPlugin(pagesDir: string, apiDir: string, appDir: string, cache: S
 }
 
 export function kiln(opts: KilnOptions = {}): PluginOption[] {
-  const pagesDir = path.resolve(opts.pagesDir ?? "app/pages");
-  const apiDir = path.resolve(opts.apiDir ?? "app/api");
-  const appDir = path.resolve(opts.appDir ?? "app");
+  const root = opts.root ?? process.cwd();
+  const fileCfg: KilnConfig = opts.skipConfig ? {} : loadKilnConfig(root);
+  const pagesDir = path.resolve(root, opts.pagesDir ?? fileCfg.pagesDir ?? "app/pages");
+  const apiDir = path.resolve(root, opts.apiDir ?? fileCfg.apiDir ?? "app/api");
+  const appDir = path.resolve(root, opts.appDir ?? fileCfg.appDir ?? "app");
   const cache = createScanCache({ pagesDir, apiDir, appDir });
-  const extra = (opts.plugins ?? []).flatMap((p) => p.vite?.() ?? []);
+  const fromConfig = enabledAddons(fileCfg).map((addon) => ({
+    name: addon.name,
+    vite: addon.vite as KilnPluginSpec["vite"],
+  }));
+  const extra = [...fromConfig, ...(opts.plugins ?? [])].flatMap((p) => p.vite?.() ?? []);
   return [
     react(),
     routesPlugin(pagesDir, apiDir, appDir, cache),

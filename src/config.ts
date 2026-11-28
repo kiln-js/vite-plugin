@@ -10,6 +10,8 @@ import type { KilnConfig } from "@kiln-js/core";
 
 const CANDIDATES = ["kiln.config.ts", "kiln.config.tsx", "kiln.config.mjs", "kiln.config.js"];
 
+let cached: { root: string; file: string | null; mtimeMs: number; config: KilnConfig } | null = null;
+
 export function findKilnConfig(root: string): string | null {
   for (const name of CANDIDATES) {
     const file = path.join(root, name);
@@ -22,6 +24,11 @@ export function loadKilnConfig(root: string = process.cwd()): KilnConfig {
   const file = findKilnConfig(root);
   if (!file) return {};
 
+  const mtimeMs = fs.statSync(file).mtimeMs;
+  if (cached && cached.root === root && cached.file === file && cached.mtimeMs === mtimeMs) {
+    return cached.config;
+  }
+
   const outdir = path.join(root, ".kiln");
   fs.mkdirSync(outdir, { recursive: true });
   const outfile = path.join(outdir, "kiln.config.cjs");
@@ -32,7 +39,7 @@ export function loadKilnConfig(root: string = process.cwd()): KilnConfig {
     platform: "node",
     format: "cjs",
     // React is never needed by a config file, but keep it external in case a helper imports it.
-    external: ["react", "react-dom"],
+    external: ["react", "react-dom", "@kiln-js/core", "@kiln-js/md", "@kiln-js/server"],
     logLevel: "silent",
     write: true,
   });
@@ -40,5 +47,7 @@ export function loadKilnConfig(root: string = process.cwd()): KilnConfig {
   const require = createRequire(path.join(root, "package.json"));
   delete (require as unknown as { cache: Record<string, unknown> }).cache[outfile];
   const mod = require(outfile) as { default?: KilnConfig } & KilnConfig;
-  return mod.default ?? mod;
+  const config = mod.default ?? mod;
+  cached = { root, file, mtimeMs, config };
+  return config;
 }
