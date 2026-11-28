@@ -15,6 +15,8 @@
     "build": "bun build ./src/index.ts --outdir ./dist --target node --packages external && tsc -p tsconfig.json --emitDeclarationOnly",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
+  "repository": "github:kiln-js/vite-plugin",
+  "homepage": "https://kiln-js.vercel.app",
   "dependencies": {
     "@kiln-js/core": "*",
     "@vitejs/plugin-react": "^4.3.0"
