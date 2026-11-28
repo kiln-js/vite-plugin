@@ -39,7 +39,7 @@ export function loadKilnConfig(root: string = process.cwd()): KilnConfig {
     platform: "node",
     format: "cjs",
     // React is never needed by a config file, but keep it external in case a helper imports it.
-    external: ["react", "react-dom", "@kiln-js/core", "@kiln-js/md", "@kiln-js/server"],
+    external: ["react", "react-dom"],
     logLevel: "silent",
     write: true,
   });

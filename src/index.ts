@@ -9,7 +9,8 @@ import { createScanCache, type ScanCache } from "./cache";
 import { loadKilnConfig } from "./config";
 export { buildCacheStats } from "./cache";
 export type { CacheStats } from "./cache";
-export { findKilnConfig, loadKilnConfig } from "./config";
+export { findKilnConfig } from "./config";
+export { loadKilnConfig } from "./config";
 
 const VIRTUAL = "virtual:kiln-routes";
 const VIRTUAL_ISLANDS = "virtual:kiln-islands";
