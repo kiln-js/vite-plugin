@@ -1,33 +1,39 @@
 {
-  "name": "@kiln-js/vite-plugin",
-  "version": "0.4.3",
-  "type": "module",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    }
-  },
-  "files": [
-    "dist"
-  ],
-  "scripts": {
-    "build": "bun build ./src/index.ts --outdir ./dist --target node --packages external && tsc -p tsconfig.json --emitDeclarationOnly",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
-  },
-  "repository": "github:kiln-js/vite-plugin",
-  "homepage": "https://kiln-js.vercel.app",
-  "dependencies": {
-    "@kiln-js/core": "*",
-    "@vitejs/plugin-react": "^4.3.0",
-    "esbuild": "^0.21.5"
-  },
-  "peerDependencies": {
-    "vite": ">=5"
-  },
-  "devDependencies": {
-    "vite": "^5.4.0"
-  }
+    "name":  "@kiln-js/vite-plugin",
+    "version":  "0.4.3",
+    "type":  "module",
+    "main":  "./dist/index.js",
+    "types":  "./dist/index.d.ts",
+    "exports":  {
+                    ".":  {
+                              "types":  "./dist/index.d.ts",
+                              "default":  "./dist/index.js"
+                          }
+                },
+    "files":  [
+                  "dist"
+              ],
+    "scripts":  {
+                    "build":  "bun build ./src/index.ts --outdir ./dist --target node --packages external \u0026\u0026 tsc -p tsconfig.json --emitDeclarationOnly",
+                    "typecheck":  "tsc -p tsconfig.json --noEmit"
+                },
+    "dependencies":  {
+                         "@kiln-js/core":  "^0.4.3",
+                         "@vitejs/plugin-react":  "^4.3.0",
+                         "esbuild":  "^0.21.5"
+                     },
+    "peerDependencies":  {
+                             "vite":  "\u003e=5"
+                         },
+    "devDependencies":  {
+                            "vite":  "^5.4.0"
+                        },
+    "repository":  {
+                       "type":  "git",
+                       "url":  "git+https://github.com/kiln-js/vite-plugin.git"
+                   },
+    "homepage":  "https://github.com/kiln-js/vite-plugin#readme",
+    "bugs":  {
+                 "url":  "https://github.com/kiln-js/vite-plugin/issues"
+             }
 }
